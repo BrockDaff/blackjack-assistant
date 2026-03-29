@@ -2,110 +2,265 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>BlackJack Assistant</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlackJack Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="app-header">
+    <button class="menu-toggle" onclick="toggleMenu()" aria-label="Open menu">☰</button>
+    <h1>BlackJack Assistant</h1>
+  </header>
 
-<header>
-  <button onclick="toggleMenu()">☰</button>
-  <h1>BlackJack Assistant</h1>
-</header>
-
-<div id="menu" class="menu hidden">
-  <button onclick="toggleMenu()">← Back</button>
-  <button onclick="showPage('countPage')">Count Trainer</button>
-  <button onclick="showPage('strategyPage')">Basic Strategy</button>
-  <button onclick="showPage('quizPage')">Strategy Quiz</button>
-</div>
-
-<main class="container">
-
-<!-- COUNT PAGE -->
-<section id="countPage" class="page active">
-  <div class="top">
-    <div>Shoe Pen: <span id="pen">0%</span></div>
-    <div>Avg Pen: <span id="avgPen">0%</span></div>
-  </div>
-
-  <div class="count">
-    <h2>Running Count</h2>
-    <div id="running">0</div>
-    <div id="true">True Count: 0</div>
-  </div>
-
-  <label>Decks in Shoe</label>
-  <select id="deckSelect" onchange="setDecks()">
-    <option>1</option>
-    <option>2</option>
-    <option>4</option>
-    <option selected>6</option>
-    <option>8</option>
-  </select>
-
-  <button class="wide" onclick="resetAvgPen()">Reset Avg Pen</button>
-
-  <div id="cards">
-    <!-- first row -->
-    <button class="card-btn" onclick="card(-1)">A</button>
-    <button class="card-btn" onclick="card(1)">2</button>
-    <button class="card-btn" onclick="card(1)">3</button>
-    <button class="card-btn" onclick="card(1)">4</button>
-    <button class="card-btn" onclick="card(1)">5</button>
-
-    <!-- second row -->
-    <button class="card-btn" onclick="card(1)">6</button>
-    <button class="card-btn" onclick="card(0)">7</button>
-    <button class="card-btn" onclick="card(0)">8</button>
-    <button class="card-btn" onclick="card(0)">9</button>
-    <button class="card-btn" onclick="card(-1)">10</button>
-
-    <!-- last row of face cards centered -->
-    <div style="display:flex; justify-content:center; gap:10px; grid-column:1/-1;">
-      <button class="card-btn" onclick="card(-1)">J</button>
-      <button class="card-btn" onclick="card(-1)">Q</button>
-      <button class="card-btn" onclick="card(-1)">K</button>
+  <aside id="menu" class="menu" aria-label="Navigation">
+    <div class="menu-inner">
+      <div class="menu-title">Navigation</div>
+      <button class="menu-link active" onclick="showPage('countPage', this)">Count Trainer</button>
+      <button class="menu-link" onclick="showPage('strategyPage', this)">Basic Strategy</button>
+      <button class="menu-link" onclick="showPage('quizPage', this)">Strategy Quiz</button>
+      <button class="menu-link" onclick="showPage('simPage', this)">Blackjack Simulator</button>
     </div>
-  </div>
+  </aside>
 
-  <button class="danger" onclick="newShoe()">New Shoe</button>
+  <div id="overlay" class="overlay hidden" onclick="toggleMenu()"></div>
 
-  <div id="cheatSheet">
-    <strong>Strategy Tip</strong>
-    <p id="tip">Play basic strategy.</p>
-  </div>
-</section>
+  <main class="container">
+    <section id="countPage" class="page active">
+      <div class="section-head">
+        <h2>Count Trainer</h2>
+        <p class="muted">Practice running count, true count, penetration, and quick index reminders.</p>
+      </div>
 
-<!-- STRATEGY PAGE -->
-<section id="strategyPage" class="page">
-  <h2>Perfect Basic Strategy</h2>
-  <div id="strategyContent"></div>
-</section>
+      <div class="top-stats">
+        <div class="stat-card">
+          <div class="stat-label">Shoe Pen</div>
+          <div class="stat-value" id="pen">0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Pen</div>
+          <div class="stat-value" id="avgPen">0%</div>
+        </div>
+      </div>
 
-<!-- QUIZ PAGE -->
-<section id="quizPage" class="page">
-  <h2>Strategy Quiz <span id="quizCounter"></span></h2>
+      <div class="count-display">
+        <div class="count-title">Running Count</div>
+        <div id="running" class="running-value">0</div>
+        <div id="true" class="true-value">True Count: 0</div>
+      </div>
 
-  <select id="quizType">
-    <option value="hard">Hard Totals</option>
-    <option value="soft">Soft Totals</option>
-    <option value="pairs">Pairs</option>
-    <option value="deviations">Deviations</option>
-  </select>
+      <div class="controls-grid">
+        <label class="control-block">
+          <span>Decks in Shoe</span>
+          <select id="deckSelect" onchange="setDecks()">
+            <option>1</option>
+            <option>2</option>
+            <option>4</option>
+            <option selected>6</option>
+            <option>8</option>
+          </select>
+        </label>
 
-  <div id="quizCard">Press Start</div>
-  <div id="feedback"></div>
-  <div id="quizButtons"></div>
+        <label class="control-block">
+          <span>Tip Mode</span>
+          <select id="countMode" onchange="updateCheatSheet()">
+            <option value="count" selected>Counting Tips</option>
+            <option value="basic">General Guidance</option>
+          </select>
+        </label>
+      </div>
 
-  <button onclick="startQuiz()">Start Quiz</button>
-</section>
+      <div class="button-row">
+        <button class="wide" onclick="resetAvgPen()">Reset Avg Pen</button>
+        <button class="danger" onclick="newShoe()">New Shoe</button>
+      </div>
 
-</main>
+      <div id="cards" class="count-card-grid">
+        <button class="card-btn" onclick="card(-1)">A</button>
+        <button class="card-btn" onclick="card(1)">2</button>
+        <button class="card-btn" onclick="card(1)">3</button>
+        <button class="card-btn" onclick="card(1)">4</button>
+        <button class="card-btn" onclick="card(1)">5</button>
+        <button class="card-btn" onclick="card(1)">6</button>
+        <button class="card-btn" onclick="card(0)">7</button>
+        <button class="card-btn" onclick="card(0)">8</button>
+        <button class="card-btn" onclick="card(0)">9</button>
+        <button class="card-btn" onclick="card(-1)">10</button>
+        <button class="card-btn" onclick="card(-1)">J</button>
+        <button class="card-btn" onclick="card(-1)">Q</button>
+        <button class="card-btn" onclick="card(-1)">K</button>
+      </div>
 
-<script src="js/strategy.js"></script>
-<script src="js/count.js"></script>
-<script src="js/quiz.js"></script>
-<script src="js/app.js"></script>
+      <div id="cheatSheet" class="panel">
+        <strong>Tip</strong>
+        <p id="tip">Play basic strategy.</p>
+      </div>
+    </section>
+
+    <section id="strategyPage" class="page">
+      <div class="section-head">
+        <h2>Perfect Basic Strategy</h2>
+        <p class="muted">Tables are generated from your preferred logic engine.</p>
+      </div>
+      <div id="strategyContent" class="strategy-wrap"></div>
+    </section>
+
+    <section id="quizPage" class="page">
+      <div class="section-head">
+        <h2>Strategy Quiz <span id="quizCounter" class="quiz-counter"></span></h2>
+        <p id="quizMeta" class="muted">Choose a section and set, then press Start.</p>
+      </div>
+
+      <div class="controls-grid quiz-selects">
+        <label class="control-block">
+          <span>Section</span>
+          <select id="quizSection"></select>
+        </label>
+
+        <label class="control-block">
+          <span>Set</span>
+          <select id="quizSetSelect"></select>
+        </label>
+      </div>
+
+      <div id="quizModeGrid" class="quiz-mode-grid"></div>
+
+      <div class="progress-track">
+        <div id="quizProgressBar" class="progress-bar"></div>
+      </div>
+
+      <div id="quizCard" class="quiz-card">Press Start</div>
+      <div id="feedback" class="feedback"></div>
+      <div id="quizButtons" class="quiz-buttons"></div>
+
+      <div class="button-row">
+        <button onclick="startQuiz()">Start Quiz</button>
+        <button onclick="restartCurrentQuiz()">Restart Set</button>
+        <button onclick="nextQuizSet()">Next Set</button>
+      </div>
+    </section>
+
+    <section id="simPage" class="page">
+      <div class="section-head">
+        <h2>Blackjack Simulator</h2>
+        <p class="muted">Casino-style practice with coaching, count panels, and performance tracking.</p>
+      </div>
+
+      <div class="sim-top-controls">
+        <label class="control-block">
+          <span>Starting Chips</span>
+          <select id="chipStartSelect">
+            <option value="500">500</option>
+            <option value="1000" selected>1000</option>
+            <option value="2000">2000</option>
+            <option value="5000">5000</option>
+          </select>
+        </label>
+
+        <label class="control-block">
+          <span>Bet Size</span>
+          <select id="betSelect">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="200">200</option>
+          </select>
+        </label>
+
+        <div class="sim-top-buttons">
+          <button onclick="resetSimulatorChips()">Reset Chips</button>
+          <button onclick="resetSimulatorSession()">Reset Session Stats</button>
+        </div>
+      </div>
+
+      <div class="sim-status-row">
+        <div class="stat-card sim-status-card">
+          <div class="stat-label">Current Chips</div>
+          <div class="stat-value" id="simChips">1000</div>
+        </div>
+        <div class="stat-card sim-status-card">
+          <div class="stat-label">Current Bet</div>
+          <div class="stat-value" id="simCurrentBet">25</div>
+        </div>
+      </div>
+
+      <div class="sim-main-layout">
+        <div class="sim-table-wrap">
+          <div class="sim-table panel">
+            <div class="sim-hand-block">
+              <div class="sim-hand-title">Dealer</div>
+              <div id="dealerCards" class="quiz-hand-row sim-hand-row"></div>
+              <div id="dealerTotal" class="sim-total">Total: 0</div>
+            </div>
+
+            <div class="sim-deal-center">
+              <button class="deal-now-btn" id="dealNowBtn" onclick="startSimulatorHand()">Deal Now</button>
+              <div id="simRoundState" class="muted center-text">Waiting for next hand.</div>
+            </div>
+
+            <div class="sim-hand-block">
+              <div class="sim-hand-title">Player</div>
+              <div id="playerHandsContainer" class="player-hands-container"></div>
+            </div>
+          </div>
+
+          <div class="sim-actions button-row">
+            <button id="hitBtn" onclick="simHit()" disabled>Hit</button>
+            <button id="standBtn" onclick="simStand()" disabled>Stand</button>
+            <button id="doubleBtn" onclick="simDouble()" disabled>Double</button>
+            <button id="splitBtn" onclick="simSplit()" disabled>Split</button>
+                      </div>
+        </div>
+
+        <div class="sim-side-layout">
+          <div class="sim-left-stack">
+            <div class="panel coach-panel">
+              <strong>Coach</strong>
+              <p id="simCoachText">Press Deal Now to start a round.</p>
+            </div>
+
+            <div class="panel result-panel">
+              <strong>Result</strong>
+              <p id="simResultText">No hand played yet.</p>
+            </div>
+          </div>
+
+          <div class="sim-right-stack">
+            <div class="panel count-panel">
+              <strong>Running Count</strong>
+              <div class="count-big" id="simRunningCount">0</div>
+            </div>
+
+            <div class="panel count-panel">
+              <strong>True Count</strong>
+              <div class="count-big" id="simTrueCount">0.0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-stats-grid">
+        <div class="panel stat-mini"><div class="stat-label">Hands Played</div><div class="stat-value" id="simHandsPlayed">0</div></div>
+        <div class="panel stat-mini"><div class="stat-label">Wins</div><div class="stat-value" id="simWins">0</div></div>
+        <div class="panel stat-mini"><div class="stat-label">Losses</div><div class="stat-value" id="simLosses">0</div></div>
+        <div class="panel stat-mini"><div class="stat-label">Pushes</div><div class="stat-value" id="simPushes">0</div></div>
+        <div class="panel stat-mini"><div class="stat-label">Blackjacks</div><div class="stat-value" id="simBlackjacks">0</div></div>
+        <div class="panel stat-mini"><div class="stat-label">Correct Decisions</div><div class="stat-value" id="simCorrectMoves">0</div></div>
+        <div class="panel stat-mini"><div class="stat-label">Incorrect Decisions</div><div class="stat-value" id="simIncorrectMoves">0</div></div>
+        <div class="panel stat-mini"><div class="stat-label">Decision Accuracy</div><div class="stat-value" id="simAccuracy">0%</div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Brock Daffern. All rights reserved.</p>
+    <p>Contact: <a href="mailto:blackjack.trainer.2026@gmail.com">blackjack.trainer.2026@gmail.com</a></p>
+  </footer>
+
+  <script src="js/strategy.js"></script>
+  <script src="js/count.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
